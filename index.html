@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pásalo</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f4fd8">
+<link rel="apple-touch-icon" href="icono-180.png">
+<style>
+:root{--f:#f5f6f8;--c:#fff;--t:#151a23;--m:#5f6878;--a:#1f4fd8;--b:#e1e5ec;--i:#f9fafb}
+:root[data-tema=oscuro]{--f:#0e1116;--c:#171b23;--t:#eceff4;--m:#98a2b3;--a:#4d7cff;--b:#2a303c;--i:#11151c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--f);color:var(--t);font:16px/1.55 Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--c);border-bottom:1px solid var(--b)}
+header div,main{max-width:680px;margin:auto;padding:16px}
+header div{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--a);color:#fff;display:grid;place-items:center;font-weight:700}
+h1{margin:0;font-size:1.2rem;letter-spacing:-.02em;line-height:1.2}
+header p{margin:0}
+.m{color:var(--m);font-size:.84rem}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:18px;margin-top:14px;box-shadow:0 1px 3px #0000000d}
+h2{font-size:1rem;margin:0 0 12px}
+textarea,input,select{width:100%;font:inherit;color:inherit;background:var(--i);border:1px solid var(--b);border-radius:8px;padding:11px 12px;margin-bottom:10px}
+textarea{resize:vertical}
+:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+button{font:500 .88rem/1.4 inherit;font-family:inherit;cursor:pointer;border:1px solid var(--b);background:var(--c);color:inherit;border-radius:8px;padding:8px 14px}
+button:hover{border-color:var(--a)}
+button:disabled{opacity:.5}
+button.p{background:var(--a);border-color:var(--a);color:#fff;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.entre{justify-content:space-between}
+#filtros{margin-top:24px;border-bottom:1px solid var(--b);flex-wrap:nowrap;overflow-x:auto;gap:2px}
+#filtros button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--m);padding:10px 12px}
+#filtros button.on{color:var(--a);border-bottom-color:var(--a);font-weight:600}
+.tag{display:inline-block;background:var(--i);border:1px solid var(--b);border-radius:6px;padding:1px 8px;margin-right:8px;font-weight:600}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 16px}
+.r{background:var(--i);border-radius:8px;padding:10px 12px;margin:10px 0;overflow-wrap:anywhere}
+details{margin-top:14px}
+summary{cursor:pointer}
+#aviso{color:#b45309;font-size:.9rem;margin:0}
+#aviso:not(:empty){margin-top:4px}
+footer{margin-top:28px;border-top:1px solid var(--b)}
+.msg{font-size:1.25rem;min-height:2em}
+[hidden]{display:none!important}
+#tabs{gap:2px;flex-wrap:nowrap;border-bottom:1px solid var(--b)}
+#tabs button{flex:1;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--m)}
+#tabs button.on{color:var(--a);border-bottom-color:var(--a);font-weight:700}
+button.on{border-color:var(--a);color:var(--a)}
+</style>
+</head>
+<body>
+<header><div>
+  <span class="logo" aria-hidden="true">P</span>
+  <span><h1>Pásalo</h1><p class="m">Lee un mensaje y deja otro para la siguiente persona</p></span>
+</div></header>
+<main>
+<nav class="row" id="tabs">
+  <button type="button" data-v="inicio">Inicio</button>
+  <button type="button" data-v="mios">Mis mensajes</button>
+  <button type="button" data-v="guardados">Guardados</button>
+  <button type="button" data-v="ajustes">Ajustes</button>
+</nav>
+<p id="aviso" role="status"></p>
+
+<div id="v-inicio">
+  <section class="card">
+    <h2>Alguien te dejó esto</h2>
+    <p class="m" id="info"></p>
+    <p class="txt msg" id="msg">Cargando…</p>
+    <div class="row" id="acciones" hidden>
+      <button type="button" id="gra">Gracias</button>
+      <button type="button" id="gua">Guardar</button>
+      <button type="button" id="com">Compartir</button>
+      <button type="button" id="rep">Reportar</button>
+    </div>
+    <p><button type="button" id="otro">Buscar mensaje nuevo</button></p>
+  </section>
+  <form id="f" class="card">
+    <h2>Ahora te toca</h2>
+    <select id="animo" aria-label="Cómo te sientes"><option>😊 Alegre</option><option>💪 Con ánimo</option><option>🤔 Pensativo</option><option>😔 Triste</option><option>😤 Molesto</option></select>
+    <textarea id="txt" aria-label="Tu mensaje" rows="4" maxlength="500" required placeholder="Escribe para la próxima persona…"></textarea>
+    <div class="row entre"><span class="m" id="cont">0 / 500</span><button class="p" id="env">Dejar mensaje</button></div>
+    <p class="m">No pongas nombres completos, teléfonos ni direcciones.</p>
+  </form>
+</div>
+<div id="v-mios" hidden></div>
+<div id="v-guardados" hidden></div>
+<div id="v-ajustes" hidden>
+  <section class="card"><h2>Apariencia</h2><button type="button" id="tema">Cambiar tema claro / oscuro</button></section>
+  <section class="card"><h2>Cómo funciona</h2><p>Lees el último mensaje que dejó otra persona y escribes uno para la siguiente. No se pide nombre ni cuenta.</p>
+  <h2>Normas</h2><p>Sin insultos, amenazas, acusaciones ni datos personales. Un mensaje con 3 reportes deja de mostrarse.</p>
+  <h2>Privacidad</h2><p>Tus guardados e identificador se quedan en este dispositivo. Los mensajes se almacenan en la base de datos y quien administra la página puede verlos.</p></section>
+</div>
+<footer class="m"><p>Si tú u otra persona está en peligro, llama a emergencias (911 en Honduras).</p></footer>
+</main>
+<script>
+// ===== PEGA AQUÍ TUS DATOS DE SUPABASE =====
+const URL_SB = "";
+const KEY_SB = "";   // clave pública (anon / publishable), NUNCA la secreta
+// ===========================================
+const demo = !URL_SB || !KEY_SB;
+const $ = id => document.getElementById(id);
+const avisar = t => $("aviso").textContent = t;
+function memo(k, v){
+  try{ if(v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); }catch(e){ return null; }
+}
+let yo = memo("yo");
+if(!yo){ yo = crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-"); memo("yo", yo); }
+let actual = null;
+const leer = (k, def) => { try{ return JSON.parse(memo(k)) ?? def; }catch(e){ return def; } };
+const poner = (k, v) => memo(k, JSON.stringify(v));
+
+// Sin base de datos, se imita en este dispositivo para poder probar
+function local(nombre, d){
+  const l = leer("v2demo", []);
+  if(nombre === "p_dejar") l.unshift({id: Date.now(), texto: d.contenido, animo: d.estado, creado: new Date().toISOString(), lecturas: 0, gracias: 0, visible: true});
+  if(nombre === "p_gracias") l.forEach(m => m.id === d.mensaje && (m.gracias = 1));
+  if(nombre === "p_reportar") l.forEach(m => m.id === d.mensaje && (m.visible = false));
+  poner("v2demo", l);
+  return nombre === "p_leer" ? l.filter(m => m.visible).slice(0, 1) : nombre === "p_mios" ? l : null;
+}
+async function rpc(nombre, datos){
+  if(demo) return local(nombre, datos);
+  const h = {apikey: KEY_SB, "Content-Type": "application/json"};
+  if (KEY_SB.startsWith("eyJ")) h.Authorization = "Bearer " + KEY_SB;
+  const r = await fetch(URL_SB + "/rest/v1/rpc/" + nombre, {method: "POST", headers: h, body: JSON.stringify(datos)});
+  if (!r.ok) throw new Error((await r.json().catch(()=>({}))).message || r.status);
+  return r.status === 204 ? null : r.json();
+}
+function el(tag, clase, texto){
+  const e = document.createElement(tag);
+  if(clase) e.className = clase;
+  if(texto !== undefined) e.textContent = texto;
+  return e;
+}
+const fecha = f => new Date(f).toLocaleString("es-HN", {dateStyle: "medium", timeStyle: "short"});
+const guardado = () => actual && leer("guardados", []).some(m => m.id === actual.id);
+
+function pintar(){
+  $("msg").textContent = actual ? actual.texto : "Todavía no hay mensajes. Deja el primero.";
+  $("info").textContent = actual ? actual.animo + " · " + fecha(actual.creado) : "";
+  $("acciones").hidden = !actual;
+  if(!actual) return;
+  const dado = leer("gracias", []).includes(actual.id);
+  $("gra").disabled = dado; $("gra").textContent = dado ? "Agradecido ✓" : "Gracias";
+  $("gua").textContent = guardado() ? "Guardado ✓" : "Guardar";
+}
+async function cargar(){
+  try{ actual = (await rpc("p_leer", {quien: yo}))[0] || null; pintar(); }
+  catch(e){ $("msg").textContent = "No se pudo cargar el mensaje."; }
+}
+async function ver(v){
+  avisar(demo ? "Modo de prueba: los mensajes solo quedan en este dispositivo." : "");
+  ["inicio","mios","guardados","ajustes"].forEach(x => $("v-" + x).hidden = x !== v);
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  if(v !== "mios" && v !== "guardados") return;
+  const caja = $("v-" + v);
+  let lista = [];
+  try{ lista = v === "mios" ? await rpc("p_mios", {quien: yo}) : leer("guardados", []); }
+  catch(e){ return avisar("No se pudo cargar la lista."); }
+  caja.replaceChildren(...lista.map(m => {
+    const c = el("article","card");
+    c.append(el("div","m", m.animo + " · " + fecha(m.creado)), el("p","txt", m.texto));
+    if(v === "mios") c.append(el("div","m", "Leído por " + m.lecturas + " · Gracias: " + m.gracias + (m.visible ? "" : " · Oculto por reportes")));
+    else {
+      const b = el("button", "", "Quitar"); b.type = "button";
+      b.onclick = () => { poner("guardados", leer("guardados", []).filter(x => x.id !== m.id)); ver(v); pintar(); };
+      c.append(b);
+    }
+    return c;
+  }));
+  if(!lista.length) caja.append(el("p","card m","Aquí todavía no hay nada."));
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => ver(b.dataset.v));
+
+$("gra").onclick = async () => {
+  try{ await rpc("p_gracias", {mensaje: actual.id, quien: yo}); poner("gracias", [...leer("gracias", []), actual.id]); pintar(); }
+  catch(e){ avisar("No se pudo enviar."); }
+};
+$("gua").onclick = () => {
+  const l = leer("guardados", []);
+  poner("guardados", guardado() ? l.filter(m => m.id !== actual.id) : [actual, ...l]); pintar();
+};
+$("com").onclick = async () => {
+  const text = "«" + actual.texto + "» (visto en Pásalo)";
+  try{
+    if(navigator.share) await navigator.share({text});
+    else { await navigator.clipboard.writeText(text); avisar("Mensaje copiado."); }
+  }catch(e){}
+};
+$("rep").onclick = async () => {
+  if(!confirm("¿Reportar este mensaje?")) return;
+  try{ await rpc("p_reportar", {mensaje: actual.id, quien: yo}); await cargar(); }
+  catch(e){ avisar("No se pudo reportar."); }
+};
+$("otro").onclick = cargar;
+$("txt").value = leer("borrador", "");
+$("txt").oninput = () => { $("cont").textContent = $("txt").value.length + " / 500"; poner("borrador", $("txt").value); };
+$("txt").oninput();
+$("f").onsubmit = async e => {
+  e.preventDefault();
+  const t = $("txt").value.trim();
+  if(!t) return;
+  if(/\d[\d\s().-]{6,}\d/.test(t) || /\S+@\S+\.\S+/.test(t)) return avisar("Quita teléfonos o correos antes de enviar.");
+  $("env").disabled = true;
+  try{
+    await rpc("p_dejar", {contenido: t, estado: $("animo").value, quien: yo});
+    $("txt").value = ""; $("txt").oninput(); avisar("Listo. Tu mensaje espera a la siguiente persona.");
+  }catch(err){ avisar(String(err.message).includes("espera") ? "Espera 30 segundos antes de enviar otro." : "No se pudo enviar."); }
+  $("env").disabled = false;
+};
+
+const oscuro = matchMedia("(prefers-color-scheme:dark)").matches;
+const tema = t => document.documentElement.dataset.tema = t;
+tema(memo("tema") || (oscuro ? "oscuro" : "claro"));
+$("tema").onclick = () => { const t = document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro"; tema(t); memo("tema", t); };
+ver("inicio");
+cargar();
+if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
